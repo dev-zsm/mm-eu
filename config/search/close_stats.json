@@ -67,7 +67,7 @@
    "late_local": 1,
    "local_type": 26,
    "pad": 2,
-   "permuter": 3,
+   "permuter": 5,
    "split": 3,
    "stmt_swap": 66,
    "stride": 2,
@@ -94,132 +94,132 @@
  "mut": {
   "add_else": {
    "helped": 0,
-   "tried": 76651,
+   "tried": 78762,
    "wins": 0
   },
   "addu": {
-   "helped": 1663,
-   "tried": 132757,
+   "helped": 1701,
+   "tried": 136555,
    "wins": 5
   },
   "alias": {
    "helped": 135,
-   "tried": 155231,
+   "tried": 158348,
    "wins": 9
   },
   "bool_swap": {
-   "helped": 285,
-   "tried": 82678,
+   "helped": 314,
+   "tried": 84697,
    "wins": 0
   },
   "callf32": {
-   "helped": 618,
-   "tried": 88771,
+   "helped": 620,
+   "tried": 92947,
    "wins": 156
   },
   "cast": {
    "helped": 14,
-   "tried": 156436,
+   "tried": 161258,
    "wins": 0
   },
   "cc": {
-   "helped": 338,
-   "tried": 469536,
+   "helped": 350,
+   "tried": 501496,
    "wins": 6
   },
   "chain_assign": {
    "helped": 62,
-   "tried": 38265,
+   "tried": 39044,
    "wins": 0
   },
   "cmp_const": {
    "helped": 49,
-   "tried": 40872,
+   "tried": 42171,
    "wins": 0
   },
   "cmp_swap": {
-   "helped": 68,
-   "tried": 490528,
+   "helped": 69,
+   "tried": 501951,
    "wins": 0
   },
   "commute": {
-   "helped": 804,
-   "tried": 237469,
+   "helped": 818,
+   "tried": 245198,
    "wins": 23
   },
   "decl_swap": {
    "helped": 224,
-   "tried": 260131,
+   "tried": 265800,
    "wins": 9
   },
   "drop_else": {
    "helped": 18,
-   "tried": 2239,
+   "tried": 2579,
    "wins": 0
   },
   "dropsp": {
    "helped": 86,
-   "tried": 3341,
+   "tried": 3522,
    "wins": 5
   },
   "dup_return": {
    "helped": 21,
-   "tried": 3381,
+   "tried": 3469,
    "wins": 0
   },
   "extract": {
    "helped": 39,
-   "tried": 59503,
+   "tried": 60036,
    "wins": 0
   },
   "fieldsign": {
    "helped": 187,
-   "tried": 360621,
+   "tried": 371227,
    "wins": 42
   },
   "flags": {
-   "helped": 1016,
-   "tried": 796255,
+   "helped": 1035,
+   "tried": 813899,
    "wins": 20
   },
   "float_lit": {
-   "helped": 101,
-   "tried": 656458,
+   "helped": 104,
+   "tried": 672515,
    "wins": 3
   },
   "fwdarg": {
-   "helped": 1383,
-   "tried": 529681,
+   "helped": 1398,
+   "tried": 545242,
    "wins": 26
   },
   "grid": {
    "helped": 0,
-   "tried": 37534,
+   "tried": 52471,
    "wins": 0
   },
   "if_swap": {
-   "helped": 57,
-   "tried": 35629,
+   "helped": 61,
+   "tried": 36931,
    "wins": 0
   },
   "index": {
    "helped": 235,
-   "tried": 638,
+   "tried": 676,
    "wins": 25
   },
   "inline_local": {
-   "helped": 218,
-   "tried": 27552,
+   "helped": 220,
+   "tried": 28137,
    "wins": 36
   },
   "late_local": {
    "helped": 3,
-   "tried": 3861,
+   "tried": 4049,
    "wins": 2
   },
   "local_type": {
-   "helped": 1847,
-   "tried": 2414509,
+   "helped": 1882,
+   "tried": 2468181,
    "wins": 40
   },
   "loop": {
@@ -228,33 +228,33 @@
    "wins": 0
   },
   "not_form": {
-   "helped": 991,
-   "tried": 756147,
+   "helped": 1010,
+   "tried": 776557,
    "wins": 0
   },
   "pad": {
-   "helped": 358,
-   "tried": 1098408,
+   "helped": 360,
+   "tried": 1122068,
    "wins": 10
   },
   "param": {
-   "helped": 729,
-   "tried": 166769,
+   "helped": 746,
+   "tried": 170630,
    "wins": 2
   },
   "permuter": {
    "helped": 0,
    "tried": 0,
-   "wins": 5
+   "wins": 7
   },
   "split": {
    "helped": 19,
-   "tried": 6517,
+   "tried": 7597,
    "wins": 3
   },
   "stmt_swap": {
-   "helped": 1655,
-   "tried": 878355,
+   "helped": 1666,
+   "tried": 889357,
    "wins": 76
   },
   "stride": {
@@ -263,18 +263,18 @@
    "wins": 2
   },
   "subcmp": {
-   "helped": 55,
-   "tried": 31944,
+   "helped": 56,
+   "tried": 33883,
    "wins": 3
   },
   "symarr": {
    "helped": 109,
-   "tried": 1846,
+   "tried": 1848,
    "wins": 9
   },
   "ternary": {
    "helped": 1,
-   "tried": 11150,
+   "tried": 11367,
    "wins": 1
   }
  },
@@ -5120,6 +5120,32 @@
    "fn": "func_8000020C",
    "seg": "ovl0665",
    "seq": []
+  },
+  {
+   "ctx": [],
+   "fn": "func_800001E4",
+   "seg": "ovl0547",
+   "seq": []
+  },
+  {
+   "ctx": [
+    "reg"
+   ],
+   "fn": "func_801953F8",
+   "seg": "code",
+   "seq": [
+    "permuter"
+   ]
+  },
+  {
+   "ctx": [
+    "reg"
+   ],
+   "fn": "func_80196B10",
+   "seg": "code",
+   "seq": [
+    "permuter"
+   ]
   }
  ]
 }

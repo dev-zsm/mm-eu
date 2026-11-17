@@ -16,12 +16,12 @@ same byte-for-byte check.
 ## Progress
 
 <!-- progress:start -->
-Matching C verified byte-for-byte against the ROM (refreshed by `make progress`, last update 2026-11-14):
+Matching C verified byte-for-byte against the ROM (refreshed by `make progress`, last update 2026-11-17):
 
 ```
 boot     ████████████████████████████░░  93.8 %  (394 / 420)
-code     █████████████████████████░░░░░  82.2 %  (2931 / 3565)
-overlays ██████████████████░░░░░░░░░░░░  59.1 %  (7693 / 13011)
+code     █████████████████████████░░░░░  82.3 %  (2933 / 3565)
+overlays ██████████████████░░░░░░░░░░░░  59.1 %  (7695 / 13011)
 ```
 <!-- progress:end -->
 

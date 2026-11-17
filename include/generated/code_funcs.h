@@ -2690,7 +2690,7 @@ s32 AudioThread_GetSamplePosUntilEnd(s32 arg0, s32 arg1, s32 arg2);  /* 80195260
 s32 AudioThread_GetSamplePos(s32 arg0, s32 arg1, s32 arg2, void *arg3);  /* 8019529C */
 void AudioThread_GetEnabledNotesCount(void);  /* 801953B8 */
 void AudioThread_GetEnabledSampledNotesCount(void);  /* 801953D8 */
-s32 AudioThread_CountAndReleaseNotes(s32);  /* 801953F8 */
+s32 AudioThread_CountAndReleaseNotes(s32 arg0);  /* 801953F8 */
 u32 AudioThread_NextRandom(void);  /* 801954F8 */
 void AudioThread_InitMesgQueues(void);  /* 80195574 */
 void Audio_InvalDCache(void *buf, u32 size);  /* 801955A0 */
@@ -2711,7 +2711,6 @@ s32 AudioPlayback_SetFontInstrument(s32 instrumentType, s32 fontId, s32 index, v
 void AudioPlayback_SeqLayerDecayRelease(void *arg0, s32 arg1);  /* 80196788 */
 void AudioPlayback_SeqLayerNoteDecay(s32 a0);  /* 80196AD0 */
 void AudioPlayback_SeqLayerNoteRelease(s32 a0);  /* 80196AF0 */
-s32 AudioPlayback_BuildSyntheticWave(void *arg0, void *arg1, s32 arg2);  /* 80196B10 */
 void AudioList_InitNoteList(void *arg0);  /* 80196C6C */
 void AudioList_InitNoteFreeList(void);  /* 80196CCC */
 void AudioList_ClearNotePool(void *pool);  /* 80196D70 */
