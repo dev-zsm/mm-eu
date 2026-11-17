@@ -17,9 +17,9 @@ M2C_UNK *func_80001BC0(u8 *arg0, M2C_UNK arg1) {
     if (temp_v0 & 0x2000) {
         if (M2C_FIELD(arg0, s32 *, 0x38C) == 0x23) {
             M2C_FIELD(arg0, s32 *, 0x390) = 1;
-            return &D_80A6D604;
+        } else {
+            M2C_FIELD(arg0, s32 *, 0x390) = 2;
         }
-        M2C_FIELD(arg0, s32 *, 0x390) = 2;
         return &D_80A6D604;
     }
     if (temp_v0 & 0x4000) {
