@@ -121,6 +121,22 @@ def needed(path):
     return out
 
 
+def defined(path):
+    """{global symbol the object defines: its value}."""
+    d = Path(path).read_bytes()
+    shoff, = struct.unpack_from(">I", d, 0x20)
+    shentsize, shnum, _ = struct.unpack_from(">HHH", d, 0x2E)
+    secs = [struct.unpack_from(">10I", d, shoff + i * shentsize) for i in range(shnum)]
+    symtab = next(s for s in secs if s[1] == 2)
+    strtab = secs[symtab[6]][4]
+    out = {}
+    for k in range(symtab[5] // 16):
+        st_name, value, _, info, _, shndx = struct.unpack_from(">IIIBBH", d, symtab[4] + 16 * k)
+        if shndx not in (0, 0xFFF1) and info >> 4 == 1 and st_name:   # not undefined, not absolute, STB_GLOBAL
+            out[d[strtab + st_name:d.index(b"\0", strtab + st_name)].decode()] = value
+    return out
+
+
 def resolver(idx, base):
     """Address of a symbol the objects leave undefined: an address name, or a registered name of boot, code or this overlay."""
     rev = {new: old for seg in ("boot", "code") for old, new in _names.load(seg).items()}
@@ -190,20 +206,25 @@ def build(row):
     keep_asm = {defs[l] for l in cross}
     folder = srcpath.overlay_dir(idx)
     addr = resolver(idx, base)
-    c_obj = {}
+    cand = {}
     for i, nm in enumerate(names):
         c = folder / f"{nm}.c"
-        if i in keep_asm or not c.exists():
+        if not c.exists():
             continue
         try:
             obj = objcache.compile_obj(c, match.file_flags(c))
         except subprocess.CalledProcessError:
             return f"{c.relative_to(ROOT)}: does not compile", 0, None
-        secs, _ = objcache.info(obj)
-        unknown = sorted(s for s in needed(obj) if addr(s) is None)
-        if any(secs.get(s) for s in OWN_SECS):   # a function with its own data or constants stays assembly (not migrated yet)
+        if i in keep_asm:
+            continue
+        if any(objcache.info(obj)[0].get(s) for s in OWN_SECS):   # a function with its own data or constants stays assembly (not migrated yet)
             STATS["own data"] += 1
-        elif unknown:   # a name no table gives an address (a function of an overlay under its reference name): assembly
+        else:
+            cand[i] = obj
+    c_obj = {}
+    for i, obj in cand.items():
+        unknown = sorted(s for s in needed(obj) if addr(s) is None)
+        if unknown:   # a name no table gives an address: assembly
             STATS["unknown symbol"] += 1
             UNKNOWN.update(unknown)
         else:
@@ -211,8 +232,7 @@ def build(row):
     data_files = sorted((adir / "data").glob("*.s"))
     stamp = objcache.digest(b"ovl", *(Path(p).read_bytes() for p in (__file__, build_seg.__file__, ROOT / "include/macro.inc")),
                             orig, text_s.encode(), *(p.read_bytes() for p in data_files),
-                            *(f"{i}:{o.name}".encode() for i, o in sorted(c_obj.items())),
-                            *(p.read_bytes() for p in (ROOT / "config/overlays/names.txt", ROOT / "config/code/names.txt", ROOT / "config/boot/names.txt",
+                            *(f"{i}:{o.name}".encode() for i, o in sorted(c_obj.items())),                            *(p.read_bytes() for p in (ROOT / "config/overlays/names.txt", ROOT / "config/code/names.txt", ROOT / "config/boot/names.txt",
                                                        ROOT / "config/code/bases.txt", ROOT / "config/boot/aliases.txt") if p.exists()))
     if SAVED.get(idx, [None])[0] == stamp:   # same inputs as the last run: same verdict
         return SAVED[idx][1], len(c_obj), stamp
@@ -261,7 +281,9 @@ def build(row):
         shutil.copyfile(objcache.assemble(raw_strings(p.read_text()), AS), o)
         dobjs.append(o)
 
-    undefined = set().union(*(needed(o) for o in [o for o, _, _ in objs] + dobjs))
+    # a symbol some object defines is never given an address by the script: an assignment there would override the definition
+    linked = [o for o, _, _ in objs] + dobjs
+    undefined = set().union(*map(needed, linked)) - set().union(*(defined(o).keys() for o in linked))
     syms, missing = [], []
     for s in sorted(undefined):
         a = addr(s)
