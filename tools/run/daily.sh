@@ -30,7 +30,8 @@ python3 tools/check/selftest.py   # a broken tool stops the round before it spen
 fetched=1
 git fetch -q 2>/dev/null || git fetch -q "$(git remote get-url --push origin)" "+refs/heads/main:refs/remotes/origin/main" || fetched=
 [ -n "$fetched" ] && { python3 tools/run/clear_untracked.py origin/main; python3 tools/run/rebase_ours.py origin/main; } || true
-[ -n "$fetched" ] || { echo "FETCH FAILED: this round runs the tools of $(git log -1 --format='%h %cr')"; echo "wins: FETCH-FAILED" > build/round_summary.txt; }
+summary=""   # new C functions kept by each step: build/round_summary.txt, appended to the line of the round in build/rounds.log
+[ -n "$fetched" ] || { echo "FETCH FAILED: this round runs the tools of $(git log -1 --format='%h %cr')"; summary=" fetch=FAILED"; echo "wins:$summary" > build/round_summary.txt; }
 python3 tools/lib/names.py code --apply-src > /dev/null
 python3 tools/check/quarantine.py code
 python3 tools/check/quarantine.py boot
@@ -39,7 +40,6 @@ python3 tools/lib/build_seg.py boot build/boot.bin > /dev/null
 
 base=$(git rev-parse HEAD)
 git ls-files -o --exclude-standard src include config > build/daily.untracked   # files that are not the round's: never committed, never deleted
-summary=""   # new C functions kept by each step: build/round_summary.txt, appended to the line of the round in build/rounds.log
 checkpoint() {
     if [ -n "${NO_COMMIT:-}" ]; then   # nothing is committed or reverted: the functions that fail only go back to wip
         for s in code boot overlays; do python3 tools/check/quarantine.py $s; done
