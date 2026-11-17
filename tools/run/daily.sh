@@ -112,7 +112,7 @@ QUARANTINE=1 bash tools/search/wave_finish.sh   # fails here, so nothing below r
 git reset -q --soft "$base"   # the check passed: one commit for the round, below
 
 [ -n "${NO_COMMIT:-}" ] && exit 0
-git add README.md docs/PROGRESS.md config/search/close_stats.json include src/boot src/code src/overlays
+git add README.md docs/PROGRESS.md config/search/close_stats.json config/overlays/identical.txt include src/boot src/code src/overlays
 # the counters of docs/PROGRESS.md and README.md change with every check, and the statistics of the closer with every try: a round that found
 # no function is not worth a commit (the statistics go with the next one that has)
 if ! git diff --cached --name-only | grep -qv '^\(README.md\|docs/PROGRESS.md\|config/search/close_stats.json\)$'; then

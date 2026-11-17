@@ -42,6 +42,20 @@ def main():
         park(f, seg)
     print(f"{seg}: {len(bad)} C functions that do not compile or match moved to wip" + (": " + " ".join(f.stem for f in bad) if bad else ""))
     if seg == "overlays":
+        # an overlay file that was identical (config/overlays/identical.txt) and no longer is: the C function where the difference
+        # starts goes back to wip; once it is assembly again the next difference, if any, shows, hence a few passes
+        moved = []
+        for _ in range(5):
+            listed = ROOT / "build" / "verify_failed_ovlfiles.txt"
+            listed.unlink(missing_ok=True)
+            subprocess.run([sys.executable, str(ROOT / "tools/lib/build_ovl.py"), "all"], capture_output=True, text=True)
+            bad = [ROOT / l for l in listed.read_text().split()] if listed.exists() else []
+            for f in bad:
+                park(f, seg)
+                moved.append(f.stem)
+            if not bad:
+                break
+        print(f"overlays: {len(moved)} C functions that broke an identical overlay file moved to wip" + (": " + " ".join(moved) if moved else ""))
         return
     orig = {"boot": "build/boot.bin", "code": "extracted/0049_00C8A000.bin"}[seg]
     subprocess.run([sys.executable, str(ROOT / "tools/lib/build_seg.py"), seg, str(ROOT / orig)], capture_output=True, text=True)

@@ -59,12 +59,13 @@ Each one is a small relocatable program: `text | data | rodata | header | reloca
       (`tools/search/overlay_auto.py`).
 - [x] Build: `tools/lib/build_ovl.py` rebuilds every overlay file (text, data, rodata, header, relocation table rebuilt
       from the objects, footer) at its link address with the verified C and the assembly, and compares it byte for byte
-      with its file: 612 of 616 IDENTICAL (6,828 C functions linked). Run by `make check` as information. The 4 left:
+      with its file: 612 of 616 IDENTICAL (6,828 C functions linked). Run by `make check`. The 4 left:
       0254 (a C function compares `actionFunc` with the wrong function: an alias of its reference header points 0x9C too
       far, which the per-function check cannot see), 0370 and 0489 (a C function with the ROM's bytes whose relocations IDO
       writes in another order: its source differs from the original), 0056 (splat printed a `lui`/`lh` pair as numbers,
       so the assembly lacks 2 of the 4,346 relocations).
-- [ ] Make a regression of the overlay build a failure of `make check` (an overlay that was identical stays identical).
+- [x] A regression of the overlay build fails `make check`: `config/overlays/identical.txt` lists the identical overlays,
+      and the quarantine of the daily rounds moves the C function where such a regression starts back to wip.
 - [ ] Link the C functions that have their own constants or data (835, linked from the assembly for now) and the 33 that
       name a symbol no table gives an address; then the bss size from the objects instead of the header.
 - [ ] Relocations: use the relocation table to name the symbols that point into the same overlay (`D_`/`func_`

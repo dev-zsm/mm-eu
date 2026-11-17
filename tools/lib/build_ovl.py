@@ -11,6 +11,7 @@ of a C object keep the order IDO wrote them in (checked); a run of assembly cann
 its entries when the set is exactly the ROM's (see the comment at the end of build()).
 The header takes the section sizes of the link; only the bss size comes from the original header (no object defines the bss yet).
 Incremental: an overlay is linked again only when an input of its last result changed (MM_FULL=1: always).
+Exits 1 when an overlay of config/overlays/identical.txt is no longer identical (a run over all of them appends the new identical ones).
 Prints "overlay files rebuilt: N / M IDENTICAL to ROM" and, per failure, the first differing offset and the part of the file it is in."""
 import collections, json, re, shutil, struct, subprocess, sys
 from concurrent.futures import ThreadPoolExecutor
@@ -314,9 +315,21 @@ def build(row):
     where = ("text" if diff < t0 else "data" if diff < t0 + d0 else "rodata" if diff < s0 else
              "header" if diff < s0 + 20 else "relocations" if diff < s0 + 20 + 4 * n0 else "footer")
     extra = ""
+    rom_ents = table(orig)[2]
     if where == "relocations":
-        want = set(table(orig)[2])
+        want = set(rom_ents)
         extra = f" (ours {len(ents)} entries, ROM {n0}; {len(set(ents) - want)} extra, {len(want - set(ents))} missing)"
+    # the function where it starts: the differing byte of the text, else the first differing text relocation (ours, else the ROM's)
+    spot = diff if diff < t0 else None
+    if spot is None and ents != rom_ents:
+        k = next((k for k, (a, b) in enumerate(zip(ents, rom_ents)) if a != b), min(len(ents), len(rom_ents)))
+        spot = next((e & 0xFFFFFF for e in (ents[k:k + 1] + rom_ents[k:k + 1]) if e >> 30 == 1), None)
+    if spot is not None:
+        i = max(j for j, a in enumerate(addrs) if a <= spot) if addrs and spot >= addrs[0] else None
+        if i in c_obj:   # tools/check/quarantine.py moves this file back to wip when the overlay was identical before
+            extra += f" in {(folder / (names[i] + '.c')).relative_to(ROOT).as_posix()}"
+        elif i is not None:
+            extra += f" in {names[i]} (assembly)"
     return f"DIFFERENT at {diff:#x} ({where}){extra}", len(c_obj), stamp
 
 
@@ -351,8 +364,28 @@ def main():
     SAVED.update({i: [r[2], r[0]] for i, r in results.items() if r[2]})
     state.parent.mkdir(parents=True, exist_ok=True)
     state.write_text(json.dumps(SAVED))
+    # the guard: an overlay of config/overlays/identical.txt that is no longer identical fails the check; the C file where it starts
+    # goes to build/verify_failed_ovlfiles.txt for tools/check/quarantine.py. A run over every overlay adds the new identical ones.
+    listed = guarded()
+    lost = sorted(i for i in listed & set(results) if results[i][0] != "IDENTICAL")
+    culprits = sorted({m.group(1) for i in lost if (m := re.search(r" in (src/\S+\.c)$", results[i][0]))})
     (ROOT / "build").mkdir(exist_ok=True)
-    (ROOT / "build/ovl_identical.txt").write_text("".join(f"{i}\n" for i in sorted(ok)))
+    (ROOT / "build/verify_failed_ovlfiles.txt").write_text("".join(f"{c}\n" for c in culprits))
+    new = sorted(set(ok) - listed)
+    if new and set(results) == {r[0] for r in rows()}:
+        GUARD.write_text(GUARD.read_text() + "".join(f"{i}\n" for i in new))
+        print(f"  {len(new)} newly identical, added to {GUARD.relative_to(ROOT)}: {' '.join(new[:10])}" + (" ..." if len(new) > 10 else ""))
+    for i in lost:
+        print(f"REGRESSION: overlay {i} was identical to ROM ({GUARD.relative_to(ROOT)}): {results[i][0]}")
+    sys.exit(1 if lost else 0)
+
+
+GUARD = ROOT / "config/overlays/identical.txt"
+
+
+def guarded() -> set:
+    """The overlays that must stay identical to their ROM file."""
+    return {l.split()[0] for l in GUARD.read_text().splitlines() if l.strip() and not l.startswith("#")} if GUARD.exists() else set()
 
 
 if __name__ == "__main__":
