@@ -42,6 +42,22 @@ functions whose bytes are the ROM's (see [TOOLS.md](TOOLS.md)). The file of such
 symbols it calls or reads are aliases to ours. Many of the functions of an actor are `static` in the reference: the tool removes that,
 because IDO drops a static function that nobody calls in a file that holds only that function.
 
+## Assets of the objects
+
+Most actors read segment-6 data of their object (display lists, skeletons, animations, textures). The reference describes it in
+`assets/xml/` and generates a header per object; we do not have those headers, and the stand-ins of `ref_import.py` declared every such symbol
+as `u8 name[]`. `python3 tools/search/ref_assets.py` reads the XML files (objects, misc, interface, archives, overlays, code, boot) and writes
+`include/generated/assets/<file>.h`: every symbol with its type (`Gfx`, `AnimationHeader`, `FlexSkeletonHeader`, `u64` for textures ...), the
+limb enums of the skeletons, and its segmented address in a comment (`extern Gfx object_ah_DL_004A60[]; /* 0x06004A60 */`). It makes the
+stand-ins of the reference's generated headers include them and removes the names they declare from `include/mm/assets/_syms.h`. Run it again
+after `ref_import.py vendor` (which can bring stand-ins back).
+
+The offset in a header is only the reference's claim. The import takes the address of each symbol from our assembly (the pairing of the
+relocations), and drops the function when a header says another address (`asset at another offset than the reference's`): the name would be
+false in this version. When they agree, the ROM's own bytes (`lui 0x0600; addiu 0x4A60`) are the proof, and `match.check_targets` compares
+segmented addresses (`D_6004A60`) with the ROM like it does the ones of `code` and `boot`. A limb enum numbered by the order of the file (names
+that do not end in a number) is a guess; the byte check of the function that uses the constant decides.
+
 ## What the check does and does not see
 
 `tools/check/verify_src.py overlays` compares the bytes with the relocated fields masked, then where every call or data reference of the

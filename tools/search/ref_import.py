@@ -25,6 +25,7 @@ import match  # noqa: E402
 import names  # noqa: E402
 import objcache  # noqa: E402
 import score  # noqa: E402
+import ref_assets  # noqa: E402
 import srcpath  # noqa: E402
 
 REF = ROOT / "build" / "ref" / "mm"
@@ -870,6 +871,12 @@ def import_module(fname, chunks, items, reasons):
                 traceback.print_exc(limit=-4)
         if why:
             reasons[why] += 1
+            if "--keep" not in sys.argv:
+                path.unlink(missing_ok=True)
+            continue
+        moved = ref_assets.moved(pr[0])   # an asset of the reference that our code reaches at another offset: its name would be false
+        if moved:
+            reasons["asset at another offset than the reference's (" + moved[0] + ")"] += 1
             if "--keep" not in sys.argv:
                 path.unlink(missing_ok=True)
             continue

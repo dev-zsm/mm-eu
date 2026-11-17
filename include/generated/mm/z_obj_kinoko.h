@@ -13,7 +13,7 @@
 #define Matrix_RotateXS Matrix_RotateXS
 #define ObjKinoko_Draw ObjKinoko_Draw
 #define ObjKinoko_Update ObjKinoko_Update
-#define gameplay_keep_DL_029D10 D_04029D1E
+#define gameplay_keep_DL_029D10 D_04029D10
 
 #include "overlays/actors/ovl_Obj_Kinoko/z_obj_kinoko.h"
 #include "assets/objects/gameplay_keep/gameplay_keep.h"

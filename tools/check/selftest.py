@@ -100,6 +100,19 @@ h = ref_import.build_header("x", [("pp", '#include "a.h"'), ("decl", "static s32
 check(h.index("#define sA D_80000000") < h.index('#include "a.h"') and "extern s32 sA[1];" in h and "void F(void);" in h, "ref_import.build_header")
 check("ref_func_80001234" in ref_import.function_file("x", [("func", func)], "F"), "ref_import prefixes the reference's address names")
 
+import ref_assets  # noqa: E402
+import xml.etree.ElementTree as ET  # noqa: E402
+xml = ('<File Name="object_x" Segment="6"><DList Name="object_x_DL_000010" Offset="0x10"/><Texture Name="object_x_Tex_000100" Offset="0x100"/>'
+       '<Limb Name="l1" Type="Standard" EnumName="OBJECT_X_LIMB_01" Offset="0x200"/><Limb Name="l2" Type="Standard" EnumName="OBJECT_X_LIMB_02" Offset="0x20C"/>'
+       '<Skeleton Name="object_x_Skel" Type="Flex" LimbType="Standard" LimbNone="OBJECT_X_LIMB_NONE" LimbMax="OBJECT_X_LIMB_MAX" EnumName="ObjectXLimb" Offset="0x300"/></File>')
+hx = ref_assets.header("object_x", [("6", list(ET.fromstring(xml)))])
+dx = ref_assets.declared(hx)
+check(dx == {"object_x_DL_000010": 0x06000010, "object_x_Tex_000100": 0x06000100, "l1": 0x06000200, "l2": 0x0600020C, "object_x_Skel": 0x06000300}, f"ref_assets.declared {dx}")
+check("extern Gfx object_x_DL_000010[];" in hx and "OBJECT_X_LIMB_02 = 2," in hx and "OBJECT_X_LIMB_MAX = 3," in hx, "ref_assets.header types and limb enum")
+ref_assets._DECLARED[:] = [dx]
+check(ref_assets.moved({"object_x_DL_000010": 0x06000010, "foo": 1}) == [] and ref_assets.moved({"object_x_DL_000010": 0x06000020}) == ["object_x_DL_000010"], "ref_assets.moved")
+ref_assets._DECLARED.clear()
+
 import close_mut  # noqa: E402
 src = "void f(s32 a) {\n    s32 b;\n    s32 c;\n    if (a < 3) {\n        b = a;\n    } else {\n        b = 2;\n    }\n    c = 1;\n    b = 4;\n}\n"
 vs = close_mut.variants(src, "f")

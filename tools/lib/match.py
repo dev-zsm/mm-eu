@@ -87,13 +87,15 @@ def last_relocs():
 
 def _address(sym: str):
     """The address a symbol stands for: its splat name, or the splat name a registered name replaces. None if unknown."""
-    m = re.fullmatch(r"(?:func|D)_([0-9A-F]{8})", sym)
+    m = re.fullmatch(r"(?:func|D)_([0-9A-F]{7,8})", sym)   # seven digits: a segmented address (D_6000C30) of an asset
     if not m:
         m = _REVERSE().get(sym)
         if not m:
             return None
         m = re.search(r"([0-9A-F]{8})$", m)
     address = int(m.group(1), 16)
+    if 0x01000000 <= address < 0x10000000:   # segment 1..15: no relocation table moves it, the ROM holds the address itself
+        return address
     # below the boot segment is an address inside an overlay: the file holds the link-time value there, which the relocation table
     # of the overlay corrects when it is loaded, so the raw bytes of the ROM cannot be compared with it
     return address if address >= 0x80080000 else None
