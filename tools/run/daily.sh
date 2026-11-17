@@ -25,7 +25,12 @@ hours="${1:-3}"
 t0=$(date +%s)
 python3 tools/check/selftest.py   # a broken tool stops the round before it spends hours
 
-git fetch -q && { python3 tools/run/clear_untracked.py origin/main; python3 tools/run/rebase_ours.py origin/main; } || true   # another machine may have pushed
+# another machine may have pushed. The fetch URL may need credentials the machine does not have (https on a private repository): then the push URL
+# (ssh, which the push already uses) is tried; a round that cannot fetch says so in build/rounds.log instead of running old tools for days
+fetched=1
+git fetch -q 2>/dev/null || git fetch -q "$(git remote get-url --push origin)" "+refs/heads/main:refs/remotes/origin/main" || fetched=
+[ -n "$fetched" ] && { python3 tools/run/clear_untracked.py origin/main; python3 tools/run/rebase_ours.py origin/main; } || true
+[ -n "$fetched" ] || { echo "FETCH FAILED: this round runs the tools of $(git log -1 --format='%h %cr')"; echo "wins: FETCH-FAILED" > build/round_summary.txt; }
 python3 tools/lib/names.py code --apply-src > /dev/null
 python3 tools/check/quarantine.py code
 python3 tools/check/quarantine.py boot
