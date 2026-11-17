@@ -26,9 +26,11 @@ tools/mm diff  ovl0050 func_8000009C src/overlays/0050/func_8000009C.c
 
 - Write the file as `src/overlays/<index>[_<name>]/<function>.c`; unfinished attempts go to `src/overlays/<index>[_<name>]/wip/`.
 - Calls into `boot` or `code` keep the address name of the callee (`func_8013F34C`) until names are registered for it.
-- The match is checked per function only, with relocated fields masked, so a wrong callee or data address is not caught:
-  the overlay build that links the relocated sections and checks the relocation table is not written yet (see the
-  roadmap). A MATCH needs the exact size of the function.
+- The match is checked per function, with relocated fields masked, so a wrong callee or data address inside the overlay is
+  not caught there: `tools/lib/build_ovl.py` (run by `make check`, information for now) links the whole overlay file and
+  compares it, relocation table included, with the ROM's (see [TOOLS.md](TOOLS.md)). A call to a function of the same
+  overlay may use its link-address name (`func_80803E10`, as the assembly does) or its offset name (`func_80000020`).
+  A MATCH needs the exact size of the function.
 - `make split` runs step 3 of the setup, and `make check` needs its output.
 - The flags, `// COMPILER: ido53` and the idioms are those of the other segments.
 
@@ -45,7 +47,9 @@ because IDO drops a static function that nobody calls in a file that holds only 
 `tools/check/verify_src.py overlays` compares the bytes with the relocated fields masked, then where every call or data reference of the
 code would link to against the ROM's. Inside an overlay the ROM holds the link-time value of such a field (`jal 0x008623DC`), which the
 relocation table of the overlay corrects when it is loaded: those references are not compared (they are counted as "of unknown
-address"). The ones towards the code and boot segments are.
+address"). The ones towards the code and boot segments are. The references inside the overlay are compared by the overlay build
+(`tools/lib/build_ovl.py`): the whole file, linked at the overlay's address, must equal the ROM's. It only links a C function whose
+object holds nothing but code; the others stay assembly there until their constants are placed.
 
 ## Jump tables (switch)
 

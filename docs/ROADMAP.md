@@ -53,13 +53,22 @@ Each one is a small relocatable program: `text | data | rodata | header | reloca
       (file index, start in the virtual ROM, section sizes, relocation count). 616 found, about 3.5 MB of code.
 - [x] Disassembly: `tools/split/overlay_split.py` generates one splat configuration per overlay, writes the assembly to
       `asm/overlays/<index>/` and checks that it rebuilds the file: 595 of 616 overlays are byte-identical (13,011
-      functions). The other 21 differ in the read-only data (strings, alignment), a known limit to fix.
+      functions). The other 21 differ in the read-only data (strings, alignment); the overlay build below writes
+      those strings and words as their ROM bytes, and none of its remaining failures is of that kind.
 - [x] Per-function matching and verification (`make check`), with relocated fields masked, and automatic passes
-      (`tools/search/overlay_auto.py`). The numbers in [PROGRESS.md](PROGRESS.md) mean only this until the build below exists.
+      (`tools/search/overlay_auto.py`).
+- [x] Build: `tools/lib/build_ovl.py` rebuilds every overlay file (text, data, rodata, header, relocation table rebuilt
+      from the objects, footer) at its link address with the verified C and the assembly, and compares it byte for byte
+      with its file: 612 of 616 IDENTICAL (6,828 C functions linked). Run by `make check` as information. The 4 left:
+      0254 (a C function compares `actionFunc` with the wrong function: an alias of its reference header points 0x9C too
+      far, which the per-function check cannot see), 0370 and 0489 (a C function with the ROM's bytes whose relocations IDO
+      writes in another order: its source differs from the original), 0056 (splat printed a `lui`/`lh` pair as numbers,
+      so the assembly lacks 2 of the 4,346 relocations).
+- [ ] Make a regression of the overlay build a failure of `make check` (an overlay that was identical stays identical).
+- [ ] Link the C functions that have their own constants or data (835, linked from the assembly for now) and the 33 that
+      name a symbol no table gives an address; then the bss size from the objects instead of the header.
 - [ ] Relocations: use the relocation table to name the symbols that point into the same overlay (`D_`/`func_`
-      with the overlay index), and keep the header, relocations and footer as data in the rebuild.
-- [ ] Build: a segment builder for overlays (like `tools/lib/build_seg.py`, but linking the relocated sections and
-      checking the relocation table too), so that each overlay is verified byte for byte against its file.
+      with the overlay index); with it splat would also see the pair of 0056.
 - [ ] Order of work: the smallest overlays first (they match fastest), then the large ones; one folder per
       overlay under `src/overlays/`.
 - [ ] Layout: `src/overlays/<kind>/<name>/` with one folder per overlay and the kinds `actors`, `effects`,

@@ -275,5 +275,13 @@ import hard_hand  # noqa: E402
 check(hard_hand.classify("  /* 0 80000000 40846800 */  mtc0       $a0, $13\n", 12)[0] == "asm_only"
       and hard_hand.classify("  /* 0 80000000 03E00008 */  jr         $ra\n", 8)[0] == "c-candidate", "hard_hand.classify")
 
+import build_ovl  # noqa: E402
+# the order of the ROM's tables (overlay 0051): each HI16 followed by the LO16 of the same symbol, not the order of GNU as
+check(build_ovl.ido_order([(0xB30, 5, 1), (0xB34, 5, 2), (0xB38, 6, 2), (0xB3C, 6, 1), (0xB40, 4, 9)])
+      == [(0xB30, 5, 1), (0xB3C, 6, 1), (0xB34, 5, 2), (0xB38, 6, 2), (0xB40, 4, 9)], "build_ovl.ido_order")
+_s = '    /* 1A9C 80001A9C */ .ascii "  0-0:"\n                      .asciz "x"\n    /* 2020302D303A7800 */\n    /* C2C 80000C2C 80000000 */ .word func_80000000\n'
+check(build_ovl.raw_strings(_s) == "    /* 1A9C 80001A9C */ .byte 0x20,0x20,0x30,0x2D,0x30,0x3A,0x78,0x00\n    /* C2C 80000C2C 80000000 */ .word 0x80000000\n",
+      "build_ovl.raw_strings writes strings and symbol words as their ROM bytes")
+
 print(f"{len(failures)} failure(s)" if failures else "selftest: OK")
 sys.exit(1 if failures else 0)
