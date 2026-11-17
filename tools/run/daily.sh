@@ -31,6 +31,7 @@ fetched=1
 git fetch -q 2>/dev/null || git fetch -q "$(git remote get-url --push origin)" "+refs/heads/main:refs/remotes/origin/main" || fetched=
 [ -n "$fetched" ] && { python3 tools/run/clear_untracked.py origin/main; python3 tools/run/rebase_ours.py origin/main; } || true
 summary=""   # new C functions kept by each step: build/round_summary.txt, appended to the line of the round in build/rounds.log
+trap 'echo "$(date -Is) wins:${summary:- (no step finished)}" >> build/rounds.log' EXIT   # one summary line per round, whatever forever.sh does
 [ -n "$fetched" ] || { echo "FETCH FAILED: this round runs the tools of $(git log -1 --format='%h %cr')"; summary=" fetch=FAILED"; echo "wins:$summary" > build/round_summary.txt; }
 python3 tools/lib/names.py code --apply-src > /dev/null
 python3 tools/check/quarantine.py code

@@ -11,6 +11,7 @@ cd "$(dirname "$0")/../.."
 hours="${1:-3}"
 mkdir -p build
 same=0; last_sig=""
+me=$(md5sum < "$0")   # a newer forever.sh (pulled by a round) takes over at the end of the round, without a restart of the service
 while true; do
     if ! msg=$(bash tools/check/preflight.sh 2>&1); then
         echo "$(date -Is) rc=- $msg" | tr '\n' ' ' >> build/rounds.log; echo >> build/rounds.log
@@ -29,7 +30,7 @@ while true; do
     fi
     bash tools/run/push.sh > /dev/null 2>&1 || true   # sends what an earlier round committed while the push was not possible
     pushed=$(git rev-list --count origin/main..HEAD 2>/dev/null || echo "?")
-    echo "$(date -Is) rc=$rc seconds=$(( $(date +%s) - start )) head=$(git rev-parse --short HEAD) unpushed=$pushed $(grep -m1 '^| `code`' docs/PROGRESS.md | tr -s ' ' | cut -c1-60) $(cat build/round_summary.txt 2>/dev/null)" >> build/rounds.log
+    echo "$(date -Is) rc=$rc seconds=$(( $(date +%s) - start )) head=$(git rev-parse --short HEAD) unpushed=$pushed $(grep -m1 '^| `code`' docs/PROGRESS.md | tr -s ' ' | cut -c1-60)" >> build/rounds.log
     bash tools/run/alert.sh > /dev/null   # build/ALERT and the system log when nothing passed for 24 hours
     if [ $rc -eq 0 ]; then
         same=0
@@ -43,4 +44,5 @@ while true; do
         fi
     fi
     [ $(( $(date +%s) - start )) -lt 300 ] && sleep 600   # daily.sh refused to start or had nothing to do: do not spin
+    [ "$(md5sum < "$0")" = "$me" ] || exec bash "$0" "$@"
 done

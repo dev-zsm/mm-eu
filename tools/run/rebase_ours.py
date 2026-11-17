@@ -16,14 +16,21 @@ def git(*a, cwd=ROOT, env=None):
 
 
 def rebase_ours(ref="origin/main", cwd=ROOT):
-    r = git("rebase", "-q", "-X", "ours", ref, cwd=cwd)
+    # --autostash: a tracked file the round changed after its commit (a counter, a generated list) must not stop the rebase ("unstaged changes")
+    r = git("rebase", "-q", "--autostash", "-X", "ours", ref, cwd=cwd)
     for _ in range(200):   # one round per local commit, a few conflicts each
         if r.returncode == 0:
             return True
         unmerged = git("diff", "--name-only", "--diff-filter=U", cwd=cwd).stdout.split("\n")
         unmerged = [p for p in unmerged if p]
-        if not unmerged:
-            break   # stopped for another reason (an empty commit is the usual one: skip it)
+        if not unmerged:   # stopped for another reason: an empty commit (its changes are on the ref already) is skipped
+            r = git("rebase", "--continue", cwd=cwd)
+            if r.returncode != 0:
+                r = git("rebase", "--skip", cwd=cwd)
+            if r.returncode != 0 and not git("rev-parse", "-q", "--verify", "REBASE_HEAD", cwd=cwd).stdout.strip() \
+                    and not (Path(cwd) / ".git" / "rebase-merge").exists():
+                break
+            continue
         for p in unmerged:
             if git("checkout", "--ours", "--", p, cwd=cwd).returncode == 0:
                 git("add", "--", p, cwd=cwd)
