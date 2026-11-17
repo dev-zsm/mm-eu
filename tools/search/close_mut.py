@@ -1122,13 +1122,51 @@ def m_split(t, name):
                 yield f"{v}@{a}+use", both[:first_stmt[0]] + decl + both[first_stmt[0]:]
 
 
+
+CONTEXT = [None]   # (segment, function) of the search in progress, set by close.py: `callargs` reads the assembly of that function
+
+
+def m_callargs(t, name):
+    """A call that passes fewer arguments than the assembly does (m2c leaves out a0 when it passes through, and the arguments on the stack):
+    the missing ones are added from the assembly (tools/lib/callargs.py) at the front, at the end, or the whole list as the assembly has it, and
+    the prototype of the callee in the draft gets the same number of parameters."""
+    if not CONTEXT[0]:
+        return
+    import callargs
+    seg, fn = CONTEXT[0]
+    found = callargs.mismatches(seg, fn, t, name)
+    sites = callargs.draft_calls(t, name)
+    for callee, k, have, want, aargs in found:
+        a, b, _ = sites[callee][k]
+        inner = t[a + 1:b]
+        old = [inner[s:e].strip() for s, e in split_top(inner, ",")] if inner.strip() not in ("", "void") else []
+        known = [x if x is not None else "0" for x in aargs]
+        tried = set()
+        for tag, args in (("asm", known), ("front", known[:1] + old + known[len(old) + 1:]), ("front1", known[:1] + old), ("back", old + known[len(old):want])):
+            if args == old or tuple(args) in tried or len(args) < have:
+                continue
+            tried.add(tuple(args))
+            new = t[:a + 1] + ", ".join(args) + t[b:]
+            front = tag.startswith("front")
+            new = re.sub(r"(?m)^(?P<pre>[^\n(){};=]*\b" + re.escape(callee) + r")\s*\((?P<p>[^)\n]*)\)(?P<post>\s*;[^\n]*)$",
+                         lambda m: m.group("pre") + "(" + ", ".join(proto_params(m.group("p"), len(args), front)) + ")" + m.group("post"), new, count=1)
+            yield f"{callee}#{k + 1}:{tag}", new
+
+
+def proto_params(p, n, front):
+    """The parameter list of a prototype grown to n parameters: the new ones are M2C_UNK, at the front or at the end."""
+    cur = [x.strip() for x in p.split(",")] if p.strip() not in ("", "void") else []
+    extra = ["M2C_UNK"] * max(0, n - len(cur))
+    return (extra + cur) if front else (cur + extra)
+
+
 MUTATORS = {
     "flags": m_flags, "cmp_swap": m_cmp_swap, "not_form": m_not_form, "cmp_const": m_cmp_const, "bool_swap": m_bool_swap,
     "if_swap": m_if_swap, "dup_return": m_dup_return, "drop_else": m_drop_else, "add_else": m_add_else, "stmt_swap": m_stmt_swap, "decl_swap": m_decl_swap,
     "pad": m_pad, "local_type": m_local_type, "param": m_param, "alias": m_alias, "inline_local": m_inline_local,
     "extract": m_extract, "late_local": m_late_local, "chain_assign": m_chain_assign, "commute": m_commute, "float_lit": m_float_lit, "cast": m_cast,
     "addu": m_addu, "ternary": m_ternary, "loop": m_loop, "callf32": m_callf32, "fieldsign": m_fieldsign, "index": m_index, "symarr": m_symarr, "retfold": m_retfold, "dropsp": m_dropsp, "fwdarg": m_fwdarg,
-    "subcmp": m_subcmp, "cc": m_cc, "stride": m_stride, "split": m_split,
+    "subcmp": m_subcmp, "cc": m_cc, "stride": m_stride, "split": m_split, "callargs": m_callargs,
 }
 
 

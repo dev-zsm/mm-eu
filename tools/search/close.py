@@ -226,6 +226,7 @@ def search(tg, text, a, stats, log=print):
     is not the best yet can come back when the neighbourhood of the best is exhausted. Returns (winning text, steps, tags of the start),
     or (best text, None, tags) when the time or the candidate budget runs out."""
     rng = random.Random(a.seed)
+    mut.CONTEXT[0] = (tg.seg, tg.fn)   # the mutator callargs reads the assembly of this function
     start = tg.score(text)
     if start is None:
         log(f"{tg.fn}: the draft does not compile or does not define the function")

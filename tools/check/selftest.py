@@ -121,6 +121,16 @@ check(has("cmp_swap", "if (3 > a)") and has("if_swap", "if (a >= 3)") and has("t
 check(has("stmt_swap", "b = 4;\n    c = 1;") and has("decl_swap", "s32 c;\n    s32 b;") and has("pad", "s32 pad;"), "close_mut stmt_swap, decl_swap, pad")
 check(close_mut.negate("a < b") == "a >= b" and close_mut.negate("x") == "!x" and close_mut.negate("!x") == "x", "close_mut.negate")
 check(all(v[2].count("{") == v[2].count("}") for v in vs), "close_mut keeps the braces balanced")
+import callargs  # noqa: E402
+asm = ("glabel func_80001F84\n    /* 1F8C 80001F8C 44802000 */  mtc1       $zero, $f4\n    /* 1F98 80001F98 240F0028 */  addiu      $t7, $zero, 0x28\n"
+       "    /* 1FA0 80001FA0 AFA40020 */  sw         $a0, 0x20($sp)\n    /* 1FA4 80001FA4 AFAF0010 */  sw         $t7, 0x10($sp)\n"
+       "    /* 1FA8 80001FA8 00002825 */  or         $a1, $zero, $zero\n    /* 1FAC 80001FAC 24060078 */  addiu      $a2, $zero, 0x78\n"
+       "    /* 1FB0 80001FB0 0C02F23D */  jal        func_800BC8F4\n    /* 1FB4 80001FB4 00003825 */   or        $a3, $zero, $zero\nendlabel func_80001F84\n")
+calls = callargs.asm_calls("ovl0631", "func_80001F84", asm)
+check(calls == [{"name": "func_800BC8F4", "n": 5, "args": ["arg0", "0", "0x78", "0", "0x28"]}], f"callargs.asm_calls: a0 passed through and a stack argument {calls}")
+dc = callargs.draft_calls("void f(u8 *arg0) {\n    func_800BC8F4(0, 0x78, 0, 0x28);\n    g((s32)arg0);\n}\n", "f")
+check([n for _, _, n in dc["func_800BC8F4"]] == [4] and "s32" not in dc, f"callargs.draft_calls {dc}")
+check(close_mut.proto_params("M2C_UNK, s32", 4, True) == ["M2C_UNK", "M2C_UNK", "M2C_UNK", "s32"], "close_mut.proto_params")
 import deep  # noqa: E402
 rot = deep.pick({"ovl1 f2": {"last": 50}, "ovl1 f3": {"last": 10}, "ovl1 f4": {"last": 5, "won": True}},
                 {"ovl1 f1": 1.5, "ovl1 f2": 0.3, "ovl1 f3": 2.0, "ovl1 f4": 0.2, "ovl1 f5": 0.5})
