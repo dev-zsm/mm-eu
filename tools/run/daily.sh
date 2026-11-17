@@ -41,6 +41,16 @@ python3 tools/lib/build_seg.py boot build/boot.bin > /dev/null
 
 base=$(git rev-parse HEAD)
 git ls-files -o --exclude-standard src include config > build/daily.untracked   # files that are not the round's: never committed, never deleted
+lost_functions() {   # the C functions of the last commit that the staged tree no longer has as C (deleted, or moved to a wip folder)
+    { git diff --cached -M --name-only --diff-filter=D -- src | grep '\.c$' | grep -v '/wip/'
+      git diff --cached -M --name-status --diff-filter=R -- src | awk '$2 !~ /\/wip\// && $3 ~ /\/wip\// {print $2}'; } || true
+}
+drop_step() {
+    echo "step '$1' $2: dropped"
+    summary="$summary $1=$3"; echo "wins:$summary" > build/round_summary.txt
+    git reset -q --hard HEAD
+    git ls-files -o --exclude-standard src include config | grep -vxFf build/daily.untracked | tr '\n' '\0' | xargs -0 -r rm -f
+}
 checkpoint() {
     if [ -n "${NO_COMMIT:-}" ]; then   # nothing is committed or reverted: the functions that fail only go back to wip
         for s in code boot overlays; do python3 tools/check/quarantine.py $s; done
@@ -48,14 +58,17 @@ checkpoint() {
         && python3 tools/check/quarantine.py overlays --max 40; then
         git add -A -- src include config
         xargs -r -d '\n' git reset -q -- < build/daily.untracked
+        # regression guard: a function that matched before the step must still be C after it (the quarantine of the step moved it to wip)
+        lost=$(lost_functions)
+        if [ -n "$lost" ]; then
+            drop_step "$1" "lost $(echo "$lost" | wc -l) matched functions ($(echo "$lost" | xargs -n1 basename | head -n 5 | tr '\n' ' '))" regressed
+            return
+        fi
         summary="$summary $1=$(git diff --cached --name-only --diff-filter=A -- src | grep '\.c$' | grep -vc '/wip/' || true)"
         echo "wins:$summary" > build/round_summary.txt
         git diff --cached --quiet || git commit -q -m "daily: $1"
     else
-        echo "step '$1' broke the check: dropped"
-        summary="$summary $1=dropped"; echo "wins:$summary" > build/round_summary.txt
-        git reset -q --hard HEAD
-        git ls-files -o --exclude-standard src include config | grep -vxFf build/daily.untracked | tr '\n' '\0' | xargs -0 -r rm -f
+        drop_step "$1" "broke the check" dropped
     fi
 }
 

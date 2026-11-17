@@ -4,13 +4,43 @@
 #   tools/mm m2c   <seg> <fn>              first-draft C from m2c (often wrong: always verify)
 #   tools/mm match <seg> <fn> <file.c>     compile with IDO 7.1 and compare with the ROM bytes
 #   tools/mm diff  <seg> <fn> <file.c>     show original vs our disassembly side by side
+#   tools/mm agent-start <name>            a new agent's setup: junctions to the main checkout's data, rebase, keep-alive wsl.exe, MM_WORK/MM_JOBS, the rules
 #   tools/mm push                          THE way to push: selftest + fastcheck, rebase on origin/main if it moved, git push origin HEAD:main
 #   tools/mm fast  match|batch|sync|stats ...   the persistent match server (tools/fast/client.py), milliseconds per call
 set -e
 cmd=$1; seg=$2; fn=$3; file=$4
 root=$(cd "$(dirname "$0")/.." && pwd)                       # e.g. /c/Users/me/Projets/mm-eu
 case "$root" in /[a-z]/*) wslroot="/mnt/${root:1:1}/${root:3}" ;; *) wslroot="$root" ;; esac
-bash "$root/tools/check/preflight.sh" "$root" || exit 1   # a full drive crashed WSL: no work under 15 GB free (MM_MIN_FREE_GB)
+case "$cmd" in fast | push) heavy=--ram ;; *) heavy= ;; esac   # the match server and the checks need memory in WSL too
+bash "$root/tools/check/preflight.sh" $heavy "$root" || exit 1   # a full drive crashed WSL: no work under 15 GB free (MM_MIN_FREE_GB)
+if [ "$cmd" = agent-start ]; then   # tools/mm agent-start <name>: everything a new agent needs in its worktree, in one command
+  name=${2:?usage: tools/mm agent-start <name>}
+  main=$(git -C "$root" rev-parse --path-format=absolute --git-common-dir); main=${main%/.git}
+  for d in asm extracted build baserom decomp tools/vendor; do   # the ignored data folders of the main checkout, as junctions
+    if [ ! -e "$root/$d" ] && [ -e "$main/$d" ] && [ "$main" != "$root" ]; then
+      cmd.exe //c mklink //J "$(cygpath -w "$root/$d")" "$(cygpath -w "$main/$d")" > /dev/null && echo "linked $d -> $main/$d"
+    fi
+  done
+  if git -C "$root" fetch -q origin && [ -z "$(git -C "$root" status --porcelain --untracked-files=no)" ]; then
+    git -C "$root" rebase -q origin/main && echo "rebased on origin/main ($(git -C "$root" rev-parse --short HEAD))" || { git -C "$root" rebase --abort 2>/dev/null; echo "not rebased: conflict"; }
+  else
+    echo "not rebased: uncommitted changes (commit them, then git rebase origin/main)"
+  fi
+  wuser=$(wsl.exe -d Ubuntu --exec whoami 2>/dev/null | tr -d '\r\0')
+  pidf="$HOME/.mm-keepalive.pid"   # one keep-alive for the machine: WSL stops when nothing runs in it
+  if ! { [ -f "$pidf" ] && kill -0 "$(cat "$pidf")" 2> /dev/null; }; then
+    nohup wsl.exe -d Ubuntu --exec sleep 86400 > /dev/null 2>&1 &
+    echo $! > "$pidf"
+    echo "keep-alive started (pid $!)"
+  fi
+  echo "export MM_WORK=/home/$wuser/work_$name MM_JOBS=2"
+  echo "# eval the line above (or: eval \"\$(bash tools/mm agent-start $name | grep ^export)\"). Rules:"
+  echo "#  - MM_WORK must stay an absolute path of WSL; MM_JOBS=2 while other agents run"
+  echo "#  - never pkill/killall by name, never wsl --shutdown: stop only the processes you started, by pid"
+  echo "#  - one heavy job at a time (fastcheck, push, sweeps); they refuse to start when WSL is short of memory or disk"
+  echo "#  - push only with: bash tools/mm push   (selftest + fastcheck, rebase, git push origin HEAD:main)"
+  exit 0
+fi
 if [ "$cmd" = push ]; then   # tools/mm push: git here on Windows (rebase, push), selftest + fastcheck in WSL (tools/check/push.sh); from any worktree
   exec bash "$root/tools/check/push.sh"
 fi
