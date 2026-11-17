@@ -108,6 +108,10 @@ check(has("cmp_swap", "if (3 > a)") and has("if_swap", "if (a >= 3)") and has("t
 check(has("stmt_swap", "b = 4;\n    c = 1;") and has("decl_swap", "s32 c;\n    s32 b;") and has("pad", "s32 pad;"), "close_mut stmt_swap, decl_swap, pad")
 check(close_mut.negate("a < b") == "a >= b" and close_mut.negate("x") == "!x" and close_mut.negate("!x") == "x", "close_mut.negate")
 check(all(v[2].count("{") == v[2].count("}") for v in vs), "close_mut keeps the braces balanced")
+import deep  # noqa: E402
+rot = deep.pick({"ovl1 f2": {"last": 50}, "ovl1 f3": {"last": 10}, "ovl1 f4": {"last": 5, "won": True}},
+                {"ovl1 f1": 1.5, "ovl1 f2": 0.3, "ovl1 f3": 2.0, "ovl1 f4": 0.2, "ovl1 f5": 0.5})
+check(rot == ["ovl1 f5", "ovl1 f1", "ovl1 f3", "ovl1 f2"], f"deep.pick: never searched first (closest first), then the oldest search, a won one left out {rot}")
 sv = close_mut.variants("// FLAGS: -O2 -g3 -mips2\nint f(int a, int b) {\n    if (a == b) {\n        return 1;\n    }\n    if ((a - b) != 0) {\n        return 2;\n    }\n    return 0;\n}\n", "f", only=["subcmp", "cc"])
 check(any(v[0] == "subcmp" and "if (!(a - b))" in v[2] for v in sv) and any(v[0] == "subcmp" and "if (a != b)" in v[2] for v in sv)
       and any(v[0] == "cc" and v[2].startswith("// FLAGS: -O2 -g3 -mips2\n// COMPILER: ido53\n") for v in sv), "close_mut subcmp and cc")

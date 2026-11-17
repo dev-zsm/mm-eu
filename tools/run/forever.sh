@@ -17,6 +17,7 @@ while true; do
         sleep 3600; continue
     fi
     start=$(date +%s)
+    rm -f build/round_summary.txt
     git ls-files -o --exclude-standard src include | sort > build/untracked.before
     bash tools/run/daily.sh "$hours" 2>&1 | tee build/round.out
     rc=${PIPESTATUS[0]}
@@ -28,7 +29,7 @@ while true; do
     fi
     bash tools/run/push.sh > /dev/null 2>&1 || true   # sends what an earlier round committed while the push was not possible
     pushed=$(git rev-list --count origin/main..HEAD 2>/dev/null || echo "?")
-    echo "$(date -Is) rc=$rc seconds=$(( $(date +%s) - start )) head=$(git rev-parse --short HEAD) unpushed=$pushed $(grep -m1 '^| `code`' docs/PROGRESS.md | tr -s ' ' | cut -c1-60)" >> build/rounds.log
+    echo "$(date -Is) rc=$rc seconds=$(( $(date +%s) - start )) head=$(git rev-parse --short HEAD) unpushed=$pushed $(grep -m1 '^| `code`' docs/PROGRESS.md | tr -s ' ' | cut -c1-60) $(cat build/round_summary.txt 2>/dev/null)" >> build/rounds.log
     bash tools/run/alert.sh > /dev/null   # build/ALERT and the system log when nothing passed for 24 hours
     if [ $rc -eq 0 ]; then
         same=0

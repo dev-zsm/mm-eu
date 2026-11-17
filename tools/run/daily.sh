@@ -2,7 +2,11 @@
 # Unattended daily run, no agent needed. In WSL:  tools/run/daily.sh [hours=3]
 #   1. permuter over every boot, code and overlay draft (the overlay ones: wip files and m2c drafts of what the passes missed), closest to a match first
 #   2. overlays: the m2c draft of every function is tried (tools/search/overlay_auto.py), then the mechanical recipes, then promoted
-#   2b. the functions of the reference that compile to the bytes of the ROM (tools/search/ref_import.py), code and overlays
+#   2b. the functions of the reference that compile to the bytes of the ROM (tools/search/ref_import.py), code and overlays; then a chunk of
+#       `ref_import.py near --overlays` (drafts paired with the reference by position, again whenever the reference or include/mm changes)
+#   2c. the closer over the near misses (skips what the current mutators already tried), then, with all the time that is left but what the final
+#       check needs, the deep phase: a long search (mutations with the flag grid, then the permuter) on each near miss of start score <= 3 in
+#       turn (tools/search/deep.py, rotation in build/deep_state.json), so the round never ends early while something can still be tried
 #   3. what matched is tidied into src/, then names, srcsort and the full check (tools/search/wave_finish.sh)
 #   4. only if the check passed: commit and push (set -e stops everything before that otherwise)
 # After every step above the work is checked against the ROM with the headers as they are now (checkpoint): a function that no longer
@@ -30,6 +34,7 @@ python3 tools/lib/build_seg.py boot build/boot.bin > /dev/null
 
 base=$(git rev-parse HEAD)
 git ls-files -o --exclude-standard src include config > build/daily.untracked   # files that are not the round's: never committed, never deleted
+summary=""   # new C functions kept by each step: build/round_summary.txt, appended to the line of the round in build/rounds.log
 checkpoint() {
     if [ -n "${NO_COMMIT:-}" ]; then   # nothing is committed or reverted: the functions that fail only go back to wip
         for s in code boot overlays; do python3 tools/check/quarantine.py $s; done
@@ -37,9 +42,12 @@ checkpoint() {
         && python3 tools/check/quarantine.py overlays --max 40; then
         git add -A -- src include config
         xargs -r -d '\n' git reset -q -- < build/daily.untracked
+        summary="$summary $1=$(git diff --cached --name-only --diff-filter=A -- src | grep '\.c$' | grep -vc '/wip/' || true)"
+        echo "wins:$summary" > build/round_summary.txt
         git diff --cached --quiet || git commit -q -m "daily: $1"
     else
         echo "step '$1' broke the check: dropped"
+        summary="$summary $1=dropped"; echo "wins:$summary" > build/round_summary.txt
         git reset -q --hard HEAD
         git ls-files -o --exclude-standard src include config | grep -vxFf build/daily.untracked | tr '\n' '\0' | xargs -0 -r rm -f
     fi
@@ -54,7 +62,7 @@ checkpoint permuter
 nice -n 19 python3 tools/search/overlay_auto.py run 0x400 "${MM_JOBS:-$(nproc)}"
 nice -n 19 python3 tools/search/overlay_auto.py recipes 0x200 "${MM_JOBS:-$(nproc)}"
 python3 tools/search/overlay_auto.py promote
-checkpoint "overlay passes"
+checkpoint overlays
 python3 tools/signatures/retype.py config/overlays/signatures.txt   # type the actor handlers that just matched (kept only if they still match)
 for seg in boot code overlays; do python3 tools/signatures/sig_header.py $seg --apply; done   # prototypes of the new functions into the headers, sources switched to them (kept only if they still match)
 checkpoint "signatures"   # a header that breaks the files that include it is dropped here, with its step
@@ -64,7 +72,11 @@ checkpoint "signatures"   # a header that breaks the files that include it is dr
 if [ -z "${NO_REF:-}" ]; then
     { [ -d build/ref/mm ] || python3 tools/search/ref_import.py vendor; } && python3 tools/search/ref_import.py run && python3 tools/search/ref_import.py run overlays \
         || echo "reference import skipped"
-    checkpoint "reference import"
+    checkpoint refimport
+    # a chunk of overlays paired with the reference by position (drafts to wip/, for the closer below and the deep phase), up to a quarter of what is left
+    left=$(awk -v h="$hours" -v t0="$t0" -v now="$(date +%s)" 'BEGIN { l = (h * 3600 - (now - t0)) / 4; print (l > 2400 ? 2400 : int(l)) }')
+    [ "$left" -ge 120 ] && { timeout $((left + 300)) nice -n 19 python3 tools/search/deep.py refnear --budget "$left" | tail -n 3 || echo "refnear: stopped"; }
+    checkpoint refnear
 fi
 
 # what is left of the time budget goes to the adaptive closer (tools/search/close.py) over the near misses, closest first: code, boot, then the
@@ -81,6 +93,13 @@ if [ -z "${NO_CLOSE:-}" ]; then
     done
     python3 tools/search/close.py learn > /dev/null || true   # the wins of this round join config/search/close_stats.json
     checkpoint closer
+    # all the time that is left, but 20 minutes for the final check, goes to the deep phase (it stops by itself when no near miss is left)
+    left=$(( ${hours%.*} * 3600 - $(date +%s) + t0 - 1200 ))
+    if [ "$left" -ge 300 ]; then
+        timeout $((left + 600)) nice -n 19 python3 tools/search/deep.py run --budget "$left" --per 600 | tee -a build/deep.log | tail -n 1 || echo "deep: stopped"
+        python3 tools/search/close.py learn > /dev/null || true
+        checkpoint deep
+    fi
 fi
 
 QUARANTINE=1 bash tools/search/wave_finish.sh   # fails here, so nothing below runs, if a segment differs from the ROM or a style rule breaks
