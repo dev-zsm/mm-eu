@@ -15,6 +15,8 @@
 #define ObjKinoko_Update ObjKinoko_Update
 #define gameplay_keep_DL_029D10 D_04029D10
 
+/* names declared by the headers of the reference, prefixed while they are read */
+
 #include "overlays/actors/ovl_Obj_Kinoko/z_obj_kinoko.h"
 #include "assets/objects/gameplay_keep/gameplay_keep.h"
 #define FLAGS (ACTOR_FLAG_UPDATE_CULLING_DISABLED)

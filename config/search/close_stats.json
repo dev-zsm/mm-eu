@@ -62,13 +62,14 @@
    "flags": 6,
    "float_lit": 2,
    "fwdarg": 7,
+   "grid": 1,
    "index": 25,
    "inline_local": 21,
    "late_local": 1,
-   "local_type": 26,
+   "local_type": 27,
    "pad": 2,
    "permuter": 5,
-   "split": 3,
+   "split": 4,
    "stmt_swap": 66,
    "stride": 2,
    "subcmp": 3,
@@ -94,152 +95,157 @@
  "mut": {
   "add_else": {
    "helped": 0,
-   "tried": 78762,
+   "tried": 81944,
    "wins": 0
   },
   "addu": {
-   "helped": 1701,
-   "tried": 136555,
+   "helped": 1808,
+   "tried": 143090,
    "wins": 5
   },
   "alias": {
-   "helped": 135,
-   "tried": 158348,
+   "helped": 139,
+   "tried": 166224,
    "wins": 9
   },
   "bool_swap": {
-   "helped": 314,
-   "tried": 84697,
+   "helped": 327,
+   "tried": 88140,
+   "wins": 0
+  },
+  "callargs": {
+   "helped": 2,
+   "tried": 1444,
    "wins": 0
   },
   "callf32": {
-   "helped": 620,
-   "tried": 92947,
+   "helped": 651,
+   "tried": 98536,
    "wins": 156
   },
   "cast": {
-   "helped": 14,
-   "tried": 161258,
+   "helped": 15,
+   "tried": 169259,
    "wins": 0
   },
   "cc": {
-   "helped": 350,
-   "tried": 501496,
+   "helped": 405,
+   "tried": 574488,
    "wins": 6
   },
   "chain_assign": {
-   "helped": 62,
-   "tried": 39044,
+   "helped": 68,
+   "tried": 40522,
    "wins": 0
   },
   "cmp_const": {
-   "helped": 49,
-   "tried": 42171,
+   "helped": 52,
+   "tried": 44102,
    "wins": 0
   },
   "cmp_swap": {
-   "helped": 69,
-   "tried": 501951,
+   "helped": 77,
+   "tried": 522113,
    "wins": 0
   },
   "commute": {
-   "helped": 818,
-   "tried": 245198,
+   "helped": 880,
+   "tried": 256121,
    "wins": 23
   },
   "decl_swap": {
-   "helped": 224,
-   "tried": 265800,
+   "helped": 226,
+   "tried": 277578,
    "wins": 9
   },
   "drop_else": {
    "helped": 18,
-   "tried": 2579,
+   "tried": 2657,
    "wins": 0
   },
   "dropsp": {
-   "helped": 86,
-   "tried": 3522,
+   "helped": 95,
+   "tried": 3756,
    "wins": 5
   },
   "dup_return": {
-   "helped": 21,
-   "tried": 3469,
+   "helped": 24,
+   "tried": 3593,
    "wins": 0
   },
   "extract": {
-   "helped": 39,
-   "tried": 60036,
+   "helped": 42,
+   "tried": 62566,
    "wins": 0
   },
   "fieldsign": {
-   "helped": 187,
-   "tried": 371227,
+   "helped": 190,
+   "tried": 390623,
    "wins": 42
   },
   "flags": {
-   "helped": 1035,
-   "tried": 813899,
+   "helped": 1099,
+   "tried": 853733,
    "wins": 20
   },
   "float_lit": {
-   "helped": 104,
-   "tried": 672515,
+   "helped": 108,
+   "tried": 704708,
    "wins": 3
   },
   "fwdarg": {
-   "helped": 1398,
-   "tried": 545242,
+   "helped": 1428,
+   "tried": 573279,
    "wins": 26
   },
   "grid": {
    "helped": 0,
    "tried": 52471,
-   "wins": 0
+   "wins": 1
   },
   "if_swap": {
-   "helped": 61,
-   "tried": 36931,
+   "helped": 66,
+   "tried": 39032,
    "wins": 0
   },
   "index": {
-   "helped": 235,
-   "tried": 676,
+   "helped": 286,
+   "tried": 746,
    "wins": 25
   },
   "inline_local": {
-   "helped": 220,
-   "tried": 28137,
+   "helped": 242,
+   "tried": 30267,
    "wins": 36
   },
   "late_local": {
    "helped": 3,
-   "tried": 4049,
+   "tried": 4184,
    "wins": 2
   },
   "local_type": {
-   "helped": 1882,
-   "tried": 2468181,
-   "wins": 40
+   "helped": 1973,
+   "tried": 2575164,
+   "wins": 41
   },
   "loop": {
-   "helped": 18,
-   "tried": 6791,
+   "helped": 19,
+   "tried": 6958,
    "wins": 0
   },
   "not_form": {
-   "helped": 1010,
-   "tried": 776557,
+   "helped": 1051,
+   "tried": 811556,
    "wins": 0
   },
   "pad": {
-   "helped": 360,
-   "tried": 1122068,
+   "helped": 375,
+   "tried": 1172641,
    "wins": 10
   },
   "param": {
-   "helped": 746,
-   "tried": 170630,
+   "helped": 772,
+   "tried": 179162,
    "wins": 2
   },
   "permuter": {
@@ -248,33 +254,33 @@
    "wins": 7
   },
   "split": {
-   "helped": 19,
-   "tried": 7597,
-   "wins": 3
+   "helped": 21,
+   "tried": 10247,
+   "wins": 4
   },
   "stmt_swap": {
-   "helped": 1666,
-   "tried": 889357,
+   "helped": 1734,
+   "tried": 936597,
    "wins": 76
   },
   "stride": {
-   "helped": 4,
-   "tried": 4,
+   "helped": 6,
+   "tried": 6,
    "wins": 2
   },
   "subcmp": {
-   "helped": 56,
-   "tried": 33883,
+   "helped": 63,
+   "tried": 38978,
    "wins": 3
   },
   "symarr": {
-   "helped": 109,
-   "tried": 1848,
+   "helped": 110,
+   "tried": 1857,
    "wins": 9
   },
   "ternary": {
    "helped": 1,
-   "tried": 11367,
+   "tried": 11796,
    "wins": 1
   }
  },
@@ -5145,6 +5151,21 @@
    "seg": "code",
    "seq": [
     "permuter"
+   ]
+  },
+  {
+   "ctx": [
+    "reg"
+   ],
+   "fn": "func_80001840",
+   "seg": "ovl0152",
+   "seq": [
+    "grid:53 -O2 -g3 -mips2",
+    "local_type:temp_t7:s16",
+    "split:temp_t7@280",
+    "local_type:temp_t7_t:s8",
+    "split:temp_t7_t@298",
+    "local_type:temp_t7:u16"
    ]
   }
  ]
