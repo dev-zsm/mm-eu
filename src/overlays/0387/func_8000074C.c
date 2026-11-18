@@ -1,5 +1,6 @@
 #include "types.h"
 #include "m2c_compat.h"
+#include "generated/overlays/0387.h"
 
 M2C_UNK func_800C625C(s32, s32, s32);               /* extern */
 M2C_UNK func_800F1944(s16);                         /* extern */

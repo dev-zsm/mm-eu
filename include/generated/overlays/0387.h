@@ -11,7 +11,7 @@ void func_8000010C(s32 arg0, s32 arg1, s32 arg2);
 void func_800001A8(Actor *thisx, PlayState *play);
 void func_80000588(Actor *thisx, PlayState *play);
 void func_800005C0(s32 arg0, void *arg1);
-void func_8000074C(s32 arg0, s32 arg1);
+void func_8000074C(u8 *arg0, s32 arg1);
 void func_800008A4(void *arg0, s32 arg1);
 void func_800009C8(s32 arg0, s32 arg1);
 void func_80000AB4(void *arg0, PlayState *play);
