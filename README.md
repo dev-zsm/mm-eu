@@ -21,7 +21,7 @@ Matching C verified byte-for-byte against the ROM (refreshed by `make progress`,
 ```
 boot     ████████████████████████████░░  93.8 %  (394 / 420)
 code     █████████████████████████░░░░░  82.3 %  (2933 / 3565)
-overlays ██████████████████░░░░░░░░░░░░  59.1 %  (7695 / 13011)
+overlays ██████████████████░░░░░░░░░░░░  59.1 %  (7696 / 13011)
 ```
 <!-- progress:end -->
 
