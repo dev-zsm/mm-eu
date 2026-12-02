@@ -16,5 +16,4 @@
 
 ### Code mostly written with an AI assistant, accepted only when it matches.
 
-Inspired by [zeldaret/mm](https://github.com/zeldaret/mm). Credits: [docs/CREDITS.md](docs/CREDITS.md). License: [LICENSE](LICENSE).
-Not affiliated with Nintendo. ROM SHA-1 `bb4e4757d10727c7584c59c1f2e5f44196e9c293`.
+### Inspired by [zeldaret/mm](https://github.com/zeldaret/mm). Credits: [docs/CREDITS.md](docs/CREDITS.md). License: [LICENSE](LICENSE). Not affiliated with Nintendo.

@@ -1,7 +1,9 @@
 # Contributing
 
 Goal: C code that the original compiler (IDO 7.1) turns into the **exact bytes** of the retail ROM, readable enough
-to modify the game. All checks run inside WSL / Linux (`make setup` first, see the README).
+to modify the game. All checks run inside WSL / Linux (`make setup` first, see [BUILDING.md](BUILDING.md)).
+
+The ROM is the European release, revision 1 (`NZSP`), SHA-1 `bb4e4757d10727c7584c59c1f2e5f44196e9c293`.
 
 ## Adding or fixing a function
 
