@@ -81,7 +81,7 @@ def update_readme(results: dict):
         pct = 100 * r["c"] / max(1, denom)
         color = "brightgreen" if pct >= 90 else "green" if pct >= 75 else "yellow" if pct >= 50 else "orange"
         msg = f"{pct:.1f}%25%20%28{r['c']}%2F{denom}%29"
-        lines.append(f"![{s}](https://img.shields.io/badge/{s}-{msg}-{color})")
+        lines.append(f'<img alt="{s}" src="https://img.shields.io/badge/{s}-{msg}-{color}?style=for-the-badge">')
     block = f"{a}\n" + "\n".join(lines) + f"\n{b}"
     head, rest = text.split(a, 1)
     readme.write_text(head + block + rest.split(b, 1)[1], encoding="utf-8")
