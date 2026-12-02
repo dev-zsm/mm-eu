@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Progress report for a segment: how much of the original code is C verified against the ROM.
 usage: progress.py [boot code ...]   (writes docs/PROGRESS.md, refreshes the progress bars in README.md, prints the report)"""
-import collections, datetime, re, sys
+import collections, re, sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
