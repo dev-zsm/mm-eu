@@ -3,7 +3,7 @@
     func_80087634 free        # sdk: heap free (libc)
     func_80080150 osInvalDCache2   # inferred: ...
 Columns: old new, then a comment starting with `sdk:` (official SDK/game name, high confidence),
-`ref:` (name taken from the reference decompilation credited in the README, found by tools/research/ref_align.py and
+`ref:` (name taken from the reference decompilation credited in docs/CREDITS.md, found by tools/research/ref_align.py and
 spot-checked against our verified C) or `inferred:` (project name chosen from what the
 code does). Files and addresses keep the old names; only symbols change."""
 import re

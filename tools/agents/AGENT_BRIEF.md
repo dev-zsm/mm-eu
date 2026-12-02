@@ -11,7 +11,7 @@ The ground truth for the C code is **the assembly of our ROM** (`asm/<seg>/text.
 
 The European ROM decides: code that does not compile to our bytes is adapted until it does, or left unfinished in
 `src/<seg>/wip/` and reported. Do not invent names: use the names of `config/<seg>/names.txt`, else the `func_XXXXXXXX` name.
-The sources carry no web address and no project name (credits live in the README).
+The sources carry no web address and no project name (credits live in docs/CREDITS.md).
 
 ## Loop, for each function you were given (segment `boot`, or the segment named in your task)
 
@@ -126,7 +126,7 @@ After `. ~/mm-venv/bin/activate` from the project root: assembly `awk '/^glabel 
 draft `python3 tools/vendor/m2c/m2c.py -t mips-ido-c -f FN asm/boot/text.s`; match `python3 tools/lib/match.py boot FN src/boot/FN.c`;
 diff `python3 tools/research/disasm_diff.py boot FN src/boot/FN.c`.
 
-## Lessons of the fifth wave
+## Lessons learned
 
 - Call a function that has a name in `config/boot/names.txt` by that name, any other by its `func_` name. Never invent an
   SDK name (`tools/lib/match.py` ignores `jal` targets; only the full rebuild, `make verify`, catches a wrong callee).
